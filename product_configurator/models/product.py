@@ -6,6 +6,7 @@ from mako.template import Template
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
 
@@ -141,8 +142,8 @@ class ProductTemplate(models.Model):
     def _set_weight(self):
         for product_tmpl in self:
             product_tmpl.weight_dummy = product_tmpl.weight
-            if not product_tmpl.config_ok:
-                super(ProductTemplate, product_tmpl)._set_weight()
+        standard_products = self.filtered(lambda template: not template.config_ok)
+        return super(ProductTemplate, standard_products)._set_weight()
 
     def _search_weight(self, operator, value):
         return [("weight_dummy", operator, value)]
@@ -214,7 +215,7 @@ class ProductTemplate(models.Model):
         ith product template"""
         if not default:
             default = {}
-        self = self.with_context(check_constraint=False)
+        self = self.with_context(check_constraint=False)  # noqa: PLW0642
         res = super().copy(default=default)
 
         # Attribute lines
@@ -290,7 +291,7 @@ class ProductTemplate(models.Model):
         - Signals access rights needs to check or not
         :Params: return : boolean"""
         ICPSudo = self.env["ir.config_parameter"].sudo()
-        manager_product_configuration_settings = ICPSudo.get_param(
+        manager_product_configuration_settings = ICPSudo.get_bool(
             "product_configurator.manager_product_configuration_settings"
         )
         return manager_product_configuration_settings
@@ -441,7 +442,7 @@ class ProductProduct(models.Model):
                 ctx = self._get_mako_context(buf)
                 mytemplate.render_context(ctx)
                 return buf.getvalue()
-            except Exception:
+            except Exception:  # noqa: BLE001 - any error of the user's template
                 _logger.error(
                     self.env._(
                         "Error while calculating mako product name: %s",
@@ -465,12 +466,34 @@ class ProductProduct(models.Model):
             else:
                 product.weight = product.weight_dummy
 
+    def _compute_sql_product_weight(self, table):
+        """SQL of the non-stored weight: reports such as sale.report and
+        purchase.report read product.product weight in SQL."""
+        weight_extra = SQL(
+            """(
+                SELECT COALESCE(SUM(ptav.weight_extra), 0)
+                FROM product_variant_combination pvc
+                JOIN product_template_attribute_value ptav
+                    ON ptav.id = pvc.product_template_attribute_value_id
+                WHERE pvc.product_product_id = %s
+            )""",
+            table.id,
+        )
+        return SQL(
+            "CASE WHEN %s THEN COALESCE(%s, 0) + %s ELSE COALESCE(%s, 0) END",
+            table.product_tmpl_id.config_ok,
+            table.product_tmpl_id.weight_dummy,
+            weight_extra,
+            table.weight_dummy,
+        )
+
     def _search_product_weight(self, operator, value):
         return [("weight_dummy", operator, value)]
 
     def _inverse_product_weight(self):
         """Store weight in dummy field"""
-        self.weight_dummy = self.weight
+        for product in self:
+            product.weight_dummy = product.weight
 
     config_name = fields.Char(
         string="Configuration Name", compute="_compute_config_name"
@@ -479,6 +502,8 @@ class ProductProduct(models.Model):
     weight_dummy = fields.Float(string="Manual Weight", digits="Stock Weight")
     weight = fields.Float(
         compute="_compute_product_weight",
+        compute_sql="_compute_sql_product_weight",
+        compute_sudo=False,
         inverse="_inverse_product_weight",
         search="_search_product_weight",
         store=False,

@@ -37,7 +37,7 @@ class ProductAttribute(models.Model):
         if not self.val_custom:
             self.custom_type = False
 
-    CUSTOM_TYPES = [
+    CUSTOM_TYPES = [  # noqa: RUF012
         ("char", "Char"),
         ("integer", "Integer"),
         ("float", "Float"),

@@ -1,9 +1,9 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="product_template_form_view_config_inherited" model="ir.ui.view">
         <field name="name">product.template.common.form</field>
         <field name="model">product.template</field>
-        <field name="priority">16</field>
+        <field name="priority" eval="16" />
         <field name="inherit_id" ref="product.product_template_form_view" />
         <field name="arch" type="xml">
             <field name="product_variant_count" position="after">
@@ -15,7 +15,7 @@
     <record id="product_template_only_form_view_inherited" model="ir.ui.view">
         <field name="name">product.configurator.product.template.form</field>
         <field name="model">product.template</field>
-        <field name="priority">16</field>
+        <field name="priority" eval="16" />
         <field name="inherit_id" ref="product.product_template_only_form_view" />
         <field name="arch" type="xml">
             <xpath expr='//sheet' position="before">
@@ -36,7 +36,7 @@
                     name="toggle_config"
                     string="Configurable"
                     type="object"
-                    icon="fa-wrench"
+                    icon="build"
                     groups="product_configurator.group_product_configurator_manager"
                 >
                     <field
@@ -306,7 +306,11 @@
                     invisible="not config_ok"
                 >
                     <a name="configure_product" type="object">
-                        <i class="fa fa-wrench fa-lg" title="Configure Product" />
+                        <i
+                            class="oi oi-lg"
+                            data-icon="build"
+                            title="Configure Product"
+                        />
                     </a>
                 </div>
             </xpath>
@@ -337,19 +341,6 @@
                 <field name="config_preset_ok" invisible="not config_ok" />
                 <label for="config_preset_ok" invisible="not config_ok" />
             </xpath>
-        </field>
-    </record>
-
-    <record id="product_variant_easy_edit_view_inherit" model="ir.ui.view">
-        <field name="name">product.product.view.form.easy</field>
-        <field name="model">product.product</field>
-        <field name="inherit_id" ref="product.product_variant_easy_edit_view" />
-        <field name="mode">primary</field>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='active']" position="after">
-                <field name="config_ok" invisible="1" />
-                <field name="config_preset_ok" invisible="not config_ok" />
-            </xpath>
             <xpath expr="//field[@name='weight']" position="attributes">
                 <attribute name="readonly">config_ok</attribute>
             </xpath>
@@ -373,7 +364,8 @@
                     <a
                         name="reconfigure_product"
                         type="object"
-                        class="fa fa-repeat fa-lg"
+                        class="oi oi-lg"
+                        data-icon="redo"
                         title="Reconfigure Product"
                     />
                 </div>

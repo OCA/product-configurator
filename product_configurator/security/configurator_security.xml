@@ -1,12 +1,12 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <record id="product_config_category" model="ir.module.category">
         <field name="name">Product Configurator</field>
     </record>
 
-    <record model="res.groups.privilege" id="res_groups_privilege_product_configurator">
+    <record id="res_groups_privilege_product_configurator" model="res.groups.privilege">
         <field name="name">Product Configurator</field>
-        <field name="sequence">10</field>
+        <field name="sequence" eval="10" />
         <field name="category_id" ref="product_config_category" />
     </record>
 
@@ -27,13 +27,13 @@
     </record>
 
     <!-- Set default to all employees -->
-    <record model="res.groups" id="base.group_user">
+    <record id="base.group_user" model="res.groups">
         <field
             name="implied_ids"
             eval="[(4, ref('product_configurator.group_product_configurator'))]"
         />
     </record>
-    <record model="res.users" id="base.user_root">
+    <record id="base.user_root" model="res.users">
         <field
             eval="[(4, ref('product_configurator.group_product_configurator_manager'))]"
             name="group_ids"

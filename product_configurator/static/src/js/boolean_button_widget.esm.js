@@ -1,57 +1,35 @@
-import {BooleanField, booleanField} from "@web/views/fields/boolean/boolean_field";
-import {onMounted, onRendered, useRef} from "@odoo/owl";
+import {
+    BooleanField,
+    booleanField,
+    booleanFieldProps,
+} from "@web/views/fields/boolean/boolean_field";
+import {t, useProps} from "@odoo/owl";
 import {registry} from "@web/core/registry";
-import {standardFieldProps} from "@web/views/fields/standard_field_props";
-const {document} = globalThis;
 
 export class BooleanButton extends BooleanField {
     static template = "product_configurator.BooleanButtonField";
+    props = useProps({
+        ...booleanFieldProps,
+        activeString: t.string(),
+        inactiveString: t.string().optional(),
+    });
 
-    setup() {
-        super.setup();
-        this.root = useRef("root");
-
-        onMounted(() => {
-            this.updateConfigurableButton();
-        });
-
-        onRendered(() => {
-            this.updateConfigurableButton();
-        });
+    get text() {
+        return this.state.value ? this.props.activeString : this.props.inactiveString;
     }
 
-    updateConfigurableButton() {
-        if (!this.root.el) {
-            return;
-        }
-        this.text = this.state.value
-            ? this.props.activeString
-            : this.props.inactiveString;
-        this.hover = this.state.value
-            ? this.props.inactiveString
-            : this.props.activeString;
-        var val_color = this.state.value ? "text-success" : "text-danger";
-        var hover_color = this.state.value ? "text-danger" : "text-success";
+    get hover() {
+        return this.state.value ? this.props.inactiveString : this.props.activeString;
+    }
 
-        const valSpan = document.createElement("span");
-        valSpan.className = `o_stat_text o_boolean_button o_not_hover ${val_color}`;
-        valSpan.textContent = this.text;
+    get valueColor() {
+        return this.state.value ? "text-success" : "text-danger";
+    }
 
-        const hoverSpan = document.createElement("span");
-        hoverSpan.className = `o_stat_text o_boolean_button o_hover d-none ${hover_color}`;
-        hoverSpan.textContent = this.hover;
-
-        this.root.el.innerHTML = "";
-        this.root.el.appendChild(valSpan);
-        this.root.el.appendChild(hoverSpan);
+    get hoverColor() {
+        return this.state.value ? "text-danger" : "text-success";
     }
 }
-
-BooleanButton.props = {
-    ...standardFieldProps,
-    activeString: {type: String},
-    inactiveString: {type: String, optional: true},
-};
 
 export const BooleanButtonField = {
     ...booleanField,

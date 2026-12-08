@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
 
-    <t t-name="product_configurator.BooleanButtonField" owl="1">
-        <div t-ref="root">
-            <CheckBox
-                id="props.id"
-                value="props.state or false"
-                className="'d-inline-block me-2'"
-                disabled="isReadonly"
+    <t t-name="product_configurator.BooleanButtonField">
+        <div>
+            <span
+                t-attf-class="o_stat_text o_boolean_button o_not_hover {{ this.valueColor }}"
+                t-out="this.text"
+            />
+            <span
+                t-attf-class="o_stat_text o_boolean_button o_hover d-none {{ this.hoverColor }}"
+                t-out="this.hover"
             />
         </div>
     </t>
-
 </templates>

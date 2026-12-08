@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <!-- Product Category -->
 
@@ -11,10 +11,10 @@
     <record id="test_product_template" model="product.template">
         <field name="name">Test Template</field>
         <field name="categ_id" ref="product.product_category_goods" />
-        <field name="standard_price">500.0</field>
-        <field name="list_price">750.0</field>
+        <field name="standard_price" eval="500.0" />
+        <field name="list_price" eval="750.0" />
         <field name="type">consu</field>
-        <field name="weight">0.01</field>
+        <field name="weight" eval="0.01" />
         <field name="uom_id" ref="uom.product_uom_unit" />
         <field name="description_sale">160x80cm, with large legs</field>
     </record>
@@ -22,19 +22,19 @@
     <!-- Legs Material -->
     <record id="pa_test_att_1" model="product.attribute">
         <field name="name">Test</field>
-        <field name="sequence">90</field>
+        <field name="sequence" eval="90" />
     </record>
 
     <record id="pav_test_1" model="product.attribute.value">
         <field name="name">Test 1</field>
         <field name="attribute_id" ref="pa_test_att_1" />
-        <field name="sequence">1</field>
+        <field name="sequence" eval="1" />
     </record>
 
     <record id="pav_test_2" model="product.attribute.value">
         <field name="name">Test 2</field>
         <field name="attribute_id" ref="pa_test_att_1" />
-        <field name="sequence">2</field>
+        <field name="sequence" eval="2" />
     </record>
 
     <!-- the product template attribute lines have to be defined before creating the variants -->
@@ -64,7 +64,7 @@
         <field name="list_price" eval="25000" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/2-series-coupe.jpg"
         />
     </record>
@@ -78,7 +78,7 @@
         <field name="lst_price" eval="0" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-sport-line.jpg"
         />
     </record>
@@ -90,7 +90,7 @@
         <field name="lst_price" eval="0" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-luxury-line.jpg"
         />
     </record>
@@ -102,7 +102,7 @@
         <field name="lst_price" eval="2666" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-sport-line.jpg"
         />
     </record>
@@ -114,7 +114,7 @@
         <field name="lst_price" eval="3844" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-luxury-line.jpg"
         />
     </record>
@@ -126,7 +126,7 @@
         <field name="lst_price" eval="4526" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-m-sport.jpg"
         />
     </record>
@@ -138,7 +138,7 @@
         <field name="lst_price" eval="992" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-advantage.jpg"
         />
     </record>
@@ -150,7 +150,7 @@
         <field name="lst_price" eval="0" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-transmission-steptronic.jpg"
         />
     </record>
@@ -162,7 +162,7 @@
         <field name="lst_price" eval="156" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-transmission-steptronic-sport.jpg"
         />
     </record>
@@ -174,7 +174,7 @@
         <field name="lst_price" eval="842" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-sunroof.jpg"
         />
     </record>
@@ -186,7 +186,7 @@
         <field name="lst_price" eval="0" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-armrest.jpg"
         />
     </record>
@@ -198,7 +198,7 @@
         <field name="lst_price" eval="842" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-towhook.jpg"
         />
     </record>
@@ -210,7 +210,7 @@
         <field name="lst_price" eval="32" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-smoker-package.jpg"
         />
     </record>
@@ -222,7 +222,7 @@
         <field name="lst_price" eval="4078" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -234,7 +234,7 @@
         <field name="lst_price" eval="7240" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -246,7 +246,7 @@
         <field name="lst_price" eval="12634" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -258,7 +258,7 @@
         <field name="lst_price" eval="23236" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -270,7 +270,7 @@
         <field name="lst_price" eval="23236" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -282,7 +282,7 @@
         <field name="lst_price" eval="7116" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -294,7 +294,7 @@
         <field name="lst_price" eval="9596" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -306,7 +306,7 @@
         <field name="lst_price" eval="16181" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -318,7 +318,7 @@
         <field name="lst_price" eval="16987" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-engine.jpg"
         />
     </record>
@@ -330,7 +330,7 @@
         <field name="lst_price" eval="726" />
         <field
             name="image_1920"
-            type="base64"
+            type="bytes"
             file="product_configurator/static/img/product-paint-silver.jpg"
         />
     </record>

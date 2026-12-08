@@ -1,6 +1,6 @@
 {
     "name": "Product Configurator",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Generic Modules/Base",
     "summary": "Base for product configuration interface modules",
     "author": "Pledra, Odoo Community Association (OCA)",
@@ -14,7 +14,6 @@
     "depends": ["account", "stock"],
     "data": [
         "security/configurator_security.xml",
-        "security/ir.model.access.csv",
         "views/res_config_settings_view.xml",
         "data/menu_configurable_product.xml",
         "data/product_attribute.xml",
@@ -24,6 +23,7 @@
         "views/product_attribute_view.xml",
         "views/product_config_view.xml",
         "wizard/product_configurator_view.xml",
+        "security/ir.access.csv",
     ],
     "assets": {
         "web.assets_backend": [

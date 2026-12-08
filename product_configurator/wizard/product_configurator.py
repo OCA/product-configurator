@@ -15,13 +15,13 @@ _logger = logging.getLogger(__name__)
 
 
 class FreeSelection(fields.Selection):
-    def convert_to_cache(self, value, record, validate=True):
-        return super().convert_to_cache(value=value, record=record, validate=False)
+    def convert_to_cache(self, value, records, validate=True):
+        return super().convert_to_cache(value=value, records=records, validate=False)
 
 
 class ProductConfigurator(models.TransientModel):
     _name = "product.configurator"
-    _inherits = {"product.config.session": "config_session_id"}
+    _inherits = {"product.config.session": "config_session_id"}  # noqa: RUF012
     _description = "Product configuration Wizard"
 
     def _find_wizard_context(self):
@@ -344,7 +344,7 @@ class ProductConfigurator(models.TransientModel):
             cfg_step = product_tmpl_id.config_step_line_ids.filtered(
                 lambda x: x.id == cfg_step_id
             )
-        except Exception:
+        except (ValueError, TypeError):
             cfg_step = self.env["product.config.step.line"]
 
         dynamic_fields = {k: v for k, v in values.items() if k.startswith(field_prefix)}
@@ -447,7 +447,7 @@ class ProductConfigurator(models.TransientModel):
     def _onchange_state(self):
         """Save values when change state of wizard by clicking on statusbar"""
         if self.env.context.get("allow_preset_selection"):
-            self = self.with_context(allow_preset_selection=False)
+            self = self.with_context(allow_preset_selection=False)  # noqa: PLW0642
         if self.config_session_id:
             self.config_session_id._origin.write(
                 {
@@ -485,7 +485,7 @@ class ProductConfigurator(models.TransientModel):
         }
 
     @api.model
-    def fields_get(self, allfields=None, write_access=True, attributes=None):
+    def fields_get(self, allfields=None, attributes=None):
         """Artificially inject fields which are dynamically created using the
         attribute_ids on the product.template as reference"""
 
@@ -518,7 +518,7 @@ class ProductConfigurator(models.TransientModel):
                 attribute_lines = active_step_line.attribute_line_ids
             else:
                 attribute_lines = wiz.product_tmpl_id.attribute_line_ids
-        except Exception:
+        except (ValueError, TypeError):
             # If no configuration steps exist then get all attribute lines
             attribute_lines = wiz.product_tmpl_id.attribute_line_ids
 
@@ -787,6 +787,19 @@ class ProductConfigurator(models.TransientModel):
                 vals.update({"value_ids": [(6, 0, session.value_ids.ids)]})
         return super().create(vals_list)
 
+    @api.model
+    def _format_many2one_value(self, record, load):
+        """Format the value of a dynamic many2one field as read() would.
+
+        web_read() reads with load="web" and does not add the display name of
+        the dynamic fields, which are not in _fields: give it here, as the web
+        client expects it."""
+        if load == "_classic_read":
+            return (record.id, record.display_name or "")
+        if load == "web":
+            return {"id": record.id, "display_name": record.display_name or ""}
+        return record.id
+
     def read(self, fields=None, load="_classic_read"):
         """Remove dynamic fields from the fields list and update the
         returned values with the dynamic data stored in value_ids"""
@@ -850,9 +863,7 @@ class ProductConfigurator(models.TransientModel):
                 continue
 
             if attr_line.custom and custom_vals:
-                custom_field_val = custom_val.id
-                if load == "_classic_read":
-                    custom_field_val = (custom_val.id, custom_val.display_name or "")
+                custom_field_val = self._format_many2one_value(custom_val, load)
                 dynamic_vals.update(
                     {
                         field_name: custom_field_val,
@@ -867,14 +878,10 @@ class ProductConfigurator(models.TransientModel):
                     ]
                 }
             else:
-                try:
-                    vals.ensure_one()
-                    field_value = vals.id
-                    if load == "_classic_read":
-                        field_value = (vals.id, vals.display_name or "")
-                    dynamic_vals = {field_name: field_value}
-                except Exception:
+                if len(vals) != 1:
                     continue
+                field_value = self._format_many2one_value(vals, load)
+                dynamic_vals = {field_name: field_value}
             res[0].update(dynamic_vals)
         return res
 
@@ -936,7 +943,7 @@ class ProductConfigurator(models.TransientModel):
             active_cfg_line_id = cfg_step_lines.filtered(
                 lambda x: x.id == cfg_step_line_id
             ).id
-        except Exception:
+        except (ValueError, TypeError):
             active_cfg_line_id = None
 
         adjacent_steps = self.config_session_id.get_adjacent_steps(
@@ -956,7 +963,7 @@ class ProductConfigurator(models.TransientModel):
         try:
             session_product_tmpl_id = self.config_session_id.product_tmpl_id
             self.config_session_id.unlink()
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             _logger.error("Error while resetting configuration session: %s", e)
         action = self.with_context(
             wizard_id=None,

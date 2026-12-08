@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="UTF-8" ?>
 <odoo>
     <menuitem
         id="menu_product_configurable"
@@ -32,8 +32,8 @@
     </record>
 
     <menuitem
-        action="product_configurable_template_action"
         id="menu_product_configurable_template_action"
+        action="product_configurable_template_action"
         parent="menu_product_configurable_product_main"
         sequence="20"
     />

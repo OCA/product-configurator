@@ -585,3 +585,14 @@ class ConfigurationWizard(ProductConfiguratorTestCases):
             "Error: If value exists\
             Method: get_onchange_domains()",
         )
+
+    def test_17_web_read_dynamic_many2one(self):
+        """The web client reads with load="web": a dynamic many2one field
+        must come with its display name, else it shows "Unnamed"."""
+        product_config_wizard = self._check_wizard_nxt_step()
+        field_name = f"__attribute_{self.attr_fuel.id}"
+        value = product_config_wizard.read([field_name], load="web")[0][field_name]
+        self.assertEqual(value["id"], self.value_gasoline.id)
+        self.assertTrue(value["display_name"])
+        value = product_config_wizard.read([field_name])[0][field_name]
+        self.assertEqual(value[0], self.value_gasoline.id)

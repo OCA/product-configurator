@@ -101,7 +101,7 @@ class ProductConfig(ProductConfiguratorTestCases):
         cls.irAttachement = cls.env["ir.attachment"].create(
             {
                 "name": "Test attachement",
-                "datas": "bWlncmF0aW9uIHRlc3Q=",
+                "raw": "bWlncmF0aW9uIHRlc3Q=",
             }
         )
 

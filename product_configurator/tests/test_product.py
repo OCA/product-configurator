@@ -710,3 +710,30 @@ class TestProduct(ProductConfiguratorTestCases):
                     "config_line_ids": product_config_line,
                 }
             )
+
+    def test_24_compute_sql_product_weight(self):
+        """Reports read product.product weight in SQL: it must match the
+        computed weight of configured variants and standard products."""
+        product_product = self._get_product_id()
+        self.config_product.weight = 10
+        self.env["product.template.attribute.value"].search(
+            [
+                ("product_tmpl_id", "=", self.config_product.id),
+                ("product_attribute_value_id", "=", self.value_gasoline.id),
+            ]
+        ).weight_extra = 45
+        standard_product = self.env["product.product"].create(
+            {"name": "Standard Product", "weight": 7}
+        )
+        products = product_product | standard_product
+        self.env.invalidate_all()
+        for product in products:
+            [(sql_weight,)] = self.env["product.product"]._read_group(
+                [("id", "=", product.id)], aggregates=["weight:sum"]
+            )
+            self.assertAlmostEqual(sql_weight, product.weight)
+        self.assertAlmostEqual(
+            product_product.weight, 10 + product_product.weight_extra
+        )
+        self.assertTrue(product_product.weight_extra)
+        self.assertAlmostEqual(standard_product.weight, 7)

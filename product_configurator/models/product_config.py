@@ -130,7 +130,6 @@ class ProductConfigDomainLine(models.Model):
     )
     attribute_id = fields.Many2one(
         comodel_name="product.attribute",
-        string="Attribute",
         required=True,
         domain=lambda self: self._compute_attribute_id_domain(),
     )
@@ -199,7 +198,6 @@ class ProductConfigLine(models.Model):
     )
     attribute_line_id = fields.Many2one(
         comodel_name="product.template.attribute.line",
-        string="Attribute Line",
         ondelete="cascade",
         required=True,
     )
@@ -252,7 +250,7 @@ class ProductConfigLine(models.Model):
 
 class ProductConfigImage(models.Model):
     _name = "product.config.image"
-    _inherit = ["image.mixin"]
+    _inherit = "image.mixin"
     _description = "Product Config Image"
     _order = "sequence"
 
@@ -384,7 +382,9 @@ class ProductConfigSession(models.Model):
         """Get the config.step.line name using the string stored in config_step
         field of the session"""
         cfg_step_line_obj = self.env["product.config.step.line"]
-        cfg_session_step_lines = self.mapped("config_step")
+        # config_step is False on a new session: int(False) would give the
+        # id 0, which browse() refuses
+        cfg_session_step_lines = [step for step in self.mapped("config_step") if step]
         cfg_step_line_ids = set()
         for step in cfg_session_step_lines:
             try:
@@ -399,7 +399,7 @@ class ProductConfigSession(models.Model):
                     lambda x, config_step=config_step: x.id == config_step
                 )
                 session.config_step_name = config_step_line.name
-            except Exception:
+            except (ValueError, TypeError):
                 _logger.debug("Invalid session data ignored")
             if not session.config_step_name:
                 session.config_step_name = session.config_step
@@ -426,7 +426,7 @@ class ProductConfigSession(models.Model):
 
         product_tmpl = self.product_tmpl_id
 
-        self = self.with_context(active_id=product_tmpl.id)
+        self = self.with_context(active_id=product_tmpl.id)  # noqa: PLW0642
 
         value_ids = list(self.flatten_attribute_value_ids(value_ids))
 
@@ -485,7 +485,7 @@ class ProductConfigSession(models.Model):
         column1="cfg_session_id",
         column2="attr_val_id",
     )
-    user_id = fields.Many2one(comodel_name="res.users", required=True, string="User")
+    user_id = fields.Many2one(comodel_name="res.users", required=True)
     custom_value_ids = fields.One2many(
         comodel_name="product.config.session.custom.value",
         inverse_name="cfg_session_id",
@@ -498,7 +498,6 @@ class ProductConfigSession(models.Model):
     )
     currency_id = fields.Many2one(
         comodel_name="res.currency",
-        string="Currency",
         compute="_compute_currency_id",
     )
     state = fields.Selection(
@@ -612,9 +611,12 @@ class ProductConfigSession(models.Model):
             elif field_vals and field_vals[0] == Command.LINK:
                 if field_vals[1] not in final_val:
                     final_val.append(field_vals[1])
-            elif field_vals and field_vals[0] in (Command.UNLINK, Command.DELETE):
-                if field_vals[1] in final_val:
-                    final_val.remove(field_vals[1])
+            elif (
+                field_vals
+                and field_vals[0] in (Command.UNLINK, Command.DELETE)
+                and field_vals[1] in final_val
+            ):
+                final_val.remove(field_vals[1])
 
         return final_val
 
@@ -667,7 +669,7 @@ class ProductConfigSession(models.Model):
 
         # Remove all custom values included in the custom_vals dict
         self.custom_value_ids.filtered(
-            lambda x: x.attribute_id.id in custom_val_dict.keys()
+            lambda x: x.attribute_id.id in custom_val_dict
         ).unlink()
 
         if custom_val_dict:
@@ -698,7 +700,7 @@ class ProductConfigSession(models.Model):
                     (
                         0,
                         0,
-                        {"name": val.get("name"), "datas": val.get("datas")},
+                        {"name": val.get("name"), "raw": val.get("datas")},
                     )
                     for val in vals
                 ]
@@ -874,7 +876,7 @@ class ProductConfigSession(models.Model):
             custom_vals = {}
 
         product_tmpl = self.product_tmpl_id
-        self = self.with_context(active_id=product_tmpl.id)
+        self = self.with_context(active_id=product_tmpl.id)  # noqa: PLW0642
 
         value_ids = self.flatten_val_ids(value_ids)
 
@@ -1164,7 +1166,7 @@ class ProductConfigSession(models.Model):
             unset_attr_line = step.attribute_line_ids.filtered(
                 lambda attr_line: (
                     attr_line.required
-                    and not any([value in value_ids for value in attr_line.value_ids])
+                    and not any(value in value_ids for value in attr_line.value_ids)
                     and not (
                         attr_line.custom
                         and attr_line.attribute_id in custom_attr_selected
@@ -1579,6 +1581,10 @@ class ProductConfigSession(models.Model):
         for name, field in model_obj._fields.items():
             if field.type not in ["one2many", "many2many"]:
                 continue
+            # get_view refuses models the user cannot read
+            # (e.g. analytic lines of a sale order line for a salesman)
+            if not self.env[field.comodel_name].has_access("read"):
+                continue
             ch_specs = self.get_child_specification(
                 model=field.comodel_name, parent=name
             )
@@ -1626,9 +1632,7 @@ class ProductConfigSessionCustomValue(models.Model):
             )
 
     name = fields.Char(readonly=True, compute="_compute_val_name", store=True)
-    attribute_id = fields.Many2one(
-        comodel_name="product.attribute", string="Attribute", required=True
-    )
+    attribute_id = fields.Many2one(comodel_name="product.attribute", required=True)
     cfg_session_id = fields.Many2one(
         comodel_name="product.config.session",
         required=True,
@@ -1648,7 +1652,7 @@ class ProductConfigSessionCustomValue(models.Model):
         """Return custom value evaluated using the related custom field type"""
         field_type = self.attribute_id.custom_type
         if field_type == "binary":
-            vals = self.attachment_ids.mapped("datas")
+            vals = [attach.raw.to_base64() for attach in self.attachment_ids]
             if len(vals) == 1:
                 return vals[0]
             return vals
