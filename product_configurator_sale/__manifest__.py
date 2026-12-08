@@ -2,7 +2,7 @@
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 {
     "name": "Product Configurator Sale",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Generic Modules/Sale",
     "summary": "Product configuration interface modules for Sale",
     "author": "Pledra, Odoo Community Association (OCA)",
@@ -10,9 +10,9 @@
     "website": "https://github.com/OCA/product-configurator",
     "depends": ["sale_management", "product_configurator", "stock"],
     "data": [
-        "security/ir.model.access.csv",
         "data/menu_product.xml",
         "views/sale_view.xml",
+        "security/ir.access.csv",
     ],
     "demo": ["demo/res_partner_demo.xml"],
     "installable": True,

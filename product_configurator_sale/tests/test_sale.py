@@ -9,9 +9,7 @@ class SaleOrder(TC.ProductConfiguratorTestCases):
         super().setUpClass()
         cls.SaleOrder = cls.env["sale.order"]
         cls.productPricelist = cls.env["product.pricelist"]
-        cls.resPartner = cls.env["res.partner"].create(
-            {"name": "Test Partner", "company_type": "company"}
-        )
+        cls.resPartner = cls.env["res.partner"].create({"name": "Test Partner"})
         cls.currency_id = cls.env.ref("base.USD")
         cls.ProductConfWizard = cls.env["product.configurator.sale"]
 
@@ -44,10 +42,10 @@ class SaleOrder(TC.ProductConfiguratorTestCases):
                 ],
             }
         )
-        context = dict(
-            default_order_id=sale_order_id.id,
-            wizard_model="product.configurator.sale",
-        )
+        context = {
+            "default_order_id": sale_order_id.id,
+            "wizard_model": "product.configurator.sale",
+        }
 
         self.ProductConfWizard = self.env["product.configurator.sale"].with_context(
             **context

@@ -2,7 +2,6 @@
 <odoo>
     <record id="partenr_sale_1" model="res.partner">
         <field name="name">Test Partner</field>
-        <field name="company_type">company</field>
         <field
             eval="[(0, 0, {'name': 'Partner Contact', 'type':'contact', 'email': 'info@mycompany.com'})]"
             name="child_ids"

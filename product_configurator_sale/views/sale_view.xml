@@ -24,16 +24,16 @@
                 <field name="config_session_id" />
             </xpath>
             <xpath
-                expr="//field[@name='order_line']/list//field[@name='product_template_id']"
+                expr="//field[@name='order_line']/list//column[@name='product_and_description']"
                 position="after"
             >
                 <field column_invisible="1" name="config_ok" />
                 <button
                     invisible="not config_ok or state not in ['draft','sent']"
-                    class="fa-lg"
+                    class="oi-lg"
                     groups="product_configurator.group_product_configurator"
                     help="Reconfigure"
-                    icon="fa-cogs"
+                    icon="settings_applications"
                     name="reconfigure_product"
                     type="object"
                     title="Reconfigure"
@@ -53,11 +53,11 @@
                 <div groups="product_configurator.group_product_configurator">
                     <label for="custom_value_ids" />
                     <field name="custom_value_ids">
-                        <tree>
+                        <list>
                             <field name="attribute_id" />
                             <field name="name" />
                             <field name="attachment_ids" widget="many2many_tags" />
-                        </tree>
+                        </list>
                     </field>
                 </div>
             </xpath>

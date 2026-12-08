@@ -7,6 +7,12 @@ from odoo.addons.base.tests.common import BaseCommon
 
 
 class TestSaleOrderLine(BaseCommon):
+    _test_user_groups = (
+        "sales_team.group_sale_salesman_all_leads",
+        "product.group_product_manager",
+        "product_configurator.group_product_configurator_manager",
+    )
+
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
