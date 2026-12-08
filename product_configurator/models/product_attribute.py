@@ -113,18 +113,17 @@ class ProductAttribute(models.Model):
                     self.env._(
                         "Selected custom value '%(name)s' must be "
                         "between %(min_val)s and %(max_val)s",
-                        **{
-                            "name": self.name,
-                            "min_val": self.min_val,
-                            "max_val": self.max_val,
-                        },
+                        name=self.name,
+                        min_val=self.min_val,
+                        max_val=self.max_val,
                     )
                 )
             elif minv and val < minv:
                 raise ValidationError(
                     self.env._(
                         "Selected custom value '%(name)s' must be at least %(min_val)s",
-                        **{"name": self.name, "min_val": self.min_val},
+                        name=self.name,
+                        min_val=self.min_val,
                     )
                 )
             elif maxv and val > maxv:
@@ -132,7 +131,8 @@ class ProductAttribute(models.Model):
                     self.env._(
                         "Selected custom value '%(name)s' "
                         "must be lower than %(max_value)s",
-                        **{"name": self.name, "max_value": self.max_val + 1},
+                        name=self.name,
+                        max_value=self.max_val + 1,
                     )
                 )
 
@@ -226,7 +226,7 @@ class ProductAttributeLine(models.Model):
                 if self.required and not self.custom and field_type != "many2many":
                     if required_str:
                         required_str += " and "
-                    required_str += f"{depend_field} in {str(list(val_ids))}"
+                    required_str += f"{depend_field} in {list(val_ids)!s}"
         return required_str
 
     def get_invisible_condition(self, config_steps):
@@ -252,7 +252,7 @@ class ProductAttributeLine(models.Model):
             if field_type != "many2many":
                 if readonly_str:
                     readonly_str += " and "
-                readonly_str += f"{depend_field} not in {str(list(val_ids))}"
+                readonly_str += f"{depend_field} not in {list(val_ids)!s}"
         return readonly_str
 
     def get_dependencies(self):
@@ -296,10 +296,8 @@ class ProductAttributeLine(models.Model):
                     self.env._(
                         "Default values for each attribute line must exist in "
                         "the attribute values (%(attr_name)s: %(default_val)s)",
-                        **{
-                            "attr_name": line.attribute_id.name,
-                            "default_val": line.default_val.name,
-                        },
+                        attr_name=line.attribute_id.name,
+                        default_val=line.default_val.name,
                     )
                 )
 
@@ -317,10 +315,8 @@ class ProductAttributeLine(models.Model):
                     self.env._(
                         "The attribute %(attr)s must have at least one value for "
                         "the product %(product)s.",
-                        **{
-                            "attr": ptal.attribute_id.display_name,
-                            "product": ptal.product_tmpl_id.display_name,
-                        },
+                        attr=ptal.attribute_id.display_name,
+                        product=ptal.product_tmpl_id.display_name,
                     )
                 )
             for pav in ptal.value_ids:
@@ -330,11 +326,9 @@ class ProductAttributeLine(models.Model):
                             "On the product %(product)s you cannot associate the "
                             "value %(value)s with the attribute %(attr)s because they "
                             "do not match.",
-                            **{
-                                "product": ptal.product_tmpl_id.display_name,
-                                "value": pav.display_name,
-                                "attr": ptal.attribute_id.display_name,
-                            },
+                            product=ptal.product_tmpl_id.display_name,
+                            value=pav.display_name,
+                            attr=ptal.attribute_id.display_name,
                         )
                     )
         return True

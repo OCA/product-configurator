@@ -598,8 +598,9 @@ class ProductConfigSession(models.Model):
             return final_val
         # Retrieve existing values for the attribute
         value_ids = self.value_ids.filtered(
-            lambda value, attr_line=attr_line: value.attribute_id.id
-            == attr_line.attribute_id.id
+            lambda value, attr_line=attr_line: (
+                value.attribute_id.id == attr_line.attribute_id.id
+            )
         )
         # Initialize `final_val` with IDs
         final_val = value_ids.ids or []
@@ -1161,10 +1162,13 @@ class ProductConfigSession(models.Model):
         step_to_open = False
         for step in open_step_lines:
             unset_attr_line = step.attribute_line_ids.filtered(
-                lambda attr_line: attr_line.required
-                and not any([value in value_ids for value in attr_line.value_ids])
-                and not (
-                    attr_line.custom and attr_line.attribute_id in custom_attr_selected
+                lambda attr_line: (
+                    attr_line.required
+                    and not any([value in value_ids for value in attr_line.value_ids])
+                    and not (
+                        attr_line.custom
+                        and attr_line.attribute_id in custom_attr_selected
+                    )
                 )
             )
             check_val_ids = unset_attr_line.mapped("value_ids")
@@ -1291,8 +1295,9 @@ class ProductConfigSession(models.Model):
             )
             if product_template_attribute_lines:
                 config_lines = config_lines.filtered(
-                    lambda line: line.attribute_line_id
-                    in product_template_attribute_lines
+                    lambda line: (
+                        line.attribute_line_id in product_template_attribute_lines
+                    )
                 )
             domains = config_lines.mapped("domain_id").compute_domain()
             avail = self.validate_domains_against_sels(domains, value_ids, custom_vals)
@@ -1660,8 +1665,9 @@ class ProductConfigSessionCustomValue(models.Model):
             if (
                 len(
                     values.filtered(
-                        lambda x, custom_val=custom_val: x.attribute_id
-                        == custom_val.attribute_id
+                        lambda x, custom_val=custom_val: (
+                            x.attribute_id == custom_val.attribute_id
+                        )
                     )
                 )
                 > 1

@@ -224,16 +224,19 @@ class ProductConfigurator(models.TransientModel):
             # Filter attribute lines for multi-select attributes that match IDs
             # in value_ids
             attribute_line_ids = self.product_tmpl_id.attribute_line_ids.filtered(
-                lambda line, value_ids=value_ids: line.multi
-                and line.attribute_id.id in value_ids.mapped("attribute_id").ids
+                lambda line, value_ids=value_ids: (
+                    line.multi
+                    and line.attribute_id.id in value_ids.mapped("attribute_id").ids
+                )
             )
             # Get multi-value IDs that match attribute lines
             # Filter the `multi_value_ids` associated with attributes in
             # `attribute_line_ids`
             multi_value_ids = value_ids.filtered(
-                lambda value,
-                attribute_line_ids=attribute_line_ids: value.attribute_id.id
-                in attribute_line_ids.mapped("attribute_id").ids
+                lambda value, attribute_line_ids=attribute_line_ids: (
+                    value.attribute_id.id
+                    in attribute_line_ids.mapped("attribute_id").ids
+                )
             )
 
             # Retrieve IDs of available multi-value options

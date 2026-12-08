@@ -143,7 +143,6 @@ class ProductTemplate(models.Model):
             product_tmpl.weight_dummy = product_tmpl.weight
             if not product_tmpl.config_ok:
                 super(ProductTemplate, product_tmpl)._set_weight()
-        return
 
     def _search_weight(self, operator, value):
         return [("weight_dummy", operator, value)]

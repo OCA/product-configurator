@@ -307,7 +307,7 @@ class ConfigurationRules(ProductConfiguratorTestCases):
                 "value_ids": [
                     Command.set([wizard_values[regular_attribute_field_name]]),
                 ],
-                **{wiz_field: False for wiz_field in wizard_values.keys()},
+                **{wiz_field: False for wiz_field in wizard_values},
             },
             [regular_attribute_field_name],
             {
